@@ -86,6 +86,15 @@ Item {
                     checked: SettingsData.osdAlwaysShowValue
                     onToggled: checked => SettingsData.set("osdAlwaysShowValue", checked)
                 }
+
+                SettingsToggleRow {
+                    settingKey: "osdBrightnessExternalEnabled"
+                    text: I18n.tr("Show brightness OSD for external changes")
+                    description: I18n.tr("Display brightness OSD when changed outside DMS (e.g. ambient light sensor or brightnessctl)")
+                    visible: SettingsData.osdBrightnessEnabled
+                    checked: SettingsData.osdBrightnessExternalEnabled
+                    onToggled: checked => SettingsData.set("osdBrightnessExternalEnabled", checked)
+                }
             }
         }
 

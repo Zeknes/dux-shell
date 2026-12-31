@@ -54,6 +54,9 @@ function service(globals) {
     context.root = context;
     for (const name of [
         "isDeviceUserControlled",
+        "markDevicePendingOsd",
+        "isDevicePendingOsd",
+        "clearDevicePendingOsd",
         "updateSingleDevice",
         "updateFromBrightnessState",
         "getDeviceBrightness",
@@ -500,4 +503,52 @@ test("state updates refresh devices current and percentage while preserving disp
     assert.equal(context.devices[1].current, 45);
     assert.equal(context.devices[1].percentage, 90);
     assert.equal(context.devices[1].displayMax, 50);
+});
+
+test("osdBrightnessExternalEnabled=false suppresses OSD for external backlight updates while preserving DMS-initiated OSD", () => {
+    const events = [];
+    const context = service({
+        devices: [
+            { id: "backlight:apple-panel-bl", class: "backlight", current: 300, percentage: 50, max: 600, backend: "sysfs", displayMax: 100 }
+        ],
+        deviceBrightness: { "backlight:apple-panel-bl": 50 },
+        brightnessChanged(showOsd, deviceIds) {
+            events.push({ showOsd, deviceIds: plain(deviceIds) });
+        }
+    });
+    context.SettingsData.osdBrightnessExternalEnabled = false;
+
+    // External ALS update: value updates, showOsd is false
+    context.updateSingleDevice({ id: "backlight:apple-panel-bl", class: "backlight", current: 330, currentPercent: 55, max: 600, backend: "sysfs" });
+    assert.equal(context.deviceBrightness["backlight:apple-panel-bl"], 55);
+    assert.deepEqual(events, [{ showOsd: false, deviceIds: ["backlight:apple-panel-bl"] }]);
+
+    // External full state update: value updates, showOsd is false
+    context.updateFromBrightnessState({
+        devices: [
+            { id: "backlight:apple-panel-bl", class: "backlight", current: 360, currentPercent: 60, max: 600, backend: "sysfs" }
+        ]
+    });
+    assert.equal(context.deviceBrightness["backlight:apple-panel-bl"], 60);
+    assert.deepEqual(events.at(-1), { showOsd: false, deviceIds: ["backlight:apple-panel-bl"] });
+
+    // DMS-initiated brightness change (e.g. dms ipc): pendingOsd triggers showOsd=true once
+    context.markDevicePendingOsd("backlight:apple-panel-bl");
+    context.updateSingleDevice({ id: "backlight:apple-panel-bl", class: "backlight", current: 390, currentPercent: 65, max: 600, backend: "sysfs" });
+    assert.deepEqual(events.at(-1), { showOsd: true, deviceIds: ["backlight:apple-panel-bl"] });
+    assert.equal(context.pendingOsdDevices["backlight:apple-panel-bl"], undefined);
+
+    // Subsequent external update after pending cleared stays silent
+    context.updateSingleDevice({ id: "backlight:apple-panel-bl", class: "backlight", current: 402, currentPercent: 67, max: 600, backend: "sysfs" });
+    assert.deepEqual(events.at(-1), { showOsd: false, deviceIds: ["backlight:apple-panel-bl"] });
+
+    // Stale pending timestamp (> 2s old) does not falsely trigger OSD on later external update
+    context.pendingOsdDevices = { "backlight:apple-panel-bl": Date.now() - 5000 };
+    context.updateSingleDevice({ id: "backlight:apple-panel-bl", class: "backlight", current: 420, currentPercent: 70, max: 600, backend: "sysfs" });
+    assert.deepEqual(events.at(-1), { showOsd: false, deviceIds: ["backlight:apple-panel-bl"] });
+
+    // Re-enabling external OSD restores showOsd=true for external updates
+    context.SettingsData.osdBrightnessExternalEnabled = true;
+    context.updateSingleDevice({ id: "backlight:apple-panel-bl", class: "backlight", current: 450, currentPercent: 75, max: 600, backend: "sysfs" });
+    assert.deepEqual(events.at(-1), { showOsd: true, deviceIds: ["backlight:apple-panel-bl"] });
 });
