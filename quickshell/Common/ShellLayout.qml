@@ -94,12 +94,10 @@ Singleton {
             return null;
         const scale = layout.screen.scale || 1;
         const screenCutout = DMSService.notchCutout(layout.screen, scale);
-        if (!screenCutout)
-            return null;
         for (const instance of layout.instances) {
             if (instance.edge !== "top" || instance.kind !== "bar")
                 continue;
-            if ((instance.rowOffset ?? 0) >= screenCutout.height)
+            if (screenCutout ? (instance.rowOffset ?? 0) >= screenCutout.height : (instance.rowOffset ?? 0) > 0)
                 continue;
             const config = layout.bars.find(input => input.config.id === instance.barId)?.config;
             if (!NotchMenubar.cornersActive(config, screenCutout))

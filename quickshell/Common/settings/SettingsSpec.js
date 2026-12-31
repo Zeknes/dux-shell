@@ -2008,6 +2008,7 @@ var LOCAL_SPEC = {
                 scrollExtendToEdge: true,
                 avoidNotch: true,
                 notchBlackout: false,
+                notchBlackoutEverywhere: false,
                 notchHeightExtra: 0,
                 notchScreenCorners: true,
                 notchCornerRadius: 14,

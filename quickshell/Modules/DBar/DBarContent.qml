@@ -167,7 +167,7 @@ Item {
     // Stored value < 0 (default -1) means "auto" — fall back to the natural edge margin so the look is unchanged.
     readonly property real _barInsetPaddingRaw: SettingsData.barInsetPaddingSyncAll ? SettingsData.barInsetPaddingShared : (barConfig?.barInsetPadding ?? -1)
     readonly property real _barInsetPaddingAuto: _barIsVertical ? Theme.spacingXS : _edgeBaseMargin
-    readonly property real _barInsetPadding: _barIsVertical ? (_barInsetPaddingRaw < 0 ? _barInsetPaddingAuto : _barInsetPaddingRaw) : NotchMenubar.horizontalInset(_barInsetPaddingRaw, _barInsetPaddingAuto, _notchBlackoutActive)
+    readonly property real _barInsetPadding: _barIsVertical ? (_barInsetPaddingRaw < 0 ? _barInsetPaddingAuto : _barInsetPaddingRaw) : NotchMenubar.horizontalInset(_barInsetPaddingRaw, _barInsetPaddingAuto, _notchBlackoutActive, _hasBarWindow && Boolean(barWindow._rawScreenNotch))
     // Hosted bars span their edge fully; frameBarContentGap is the free-end gap measured from the
     // screen edge (auto = frameThickness, aligning widgets with the interior cutout).
     readonly property real _frameInsetResolved: SettingsData.frameBarContentGap

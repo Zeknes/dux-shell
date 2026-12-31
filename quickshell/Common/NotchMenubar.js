@@ -5,12 +5,16 @@ const MAX_EXTRA = 24;
 const MIN_CORNER_RADIUS = 4;
 const MAX_CORNER_RADIUS = 32;
 const DEFAULT_CORNER_RADIUS = 14;
+const DEFAULT_EVERYWHERE_THICKNESS = 36;
+const MIN_EVERYWHERE_THICKNESS = 28;
 const CORNER_BLEED = 1;
 // Notched MacBook panels have ~19.5 logical px rounded top corners; keep auto edge inset comfortably clear.
 const AUTO_HORIZONTAL_INSET = 12;
 
 function isActive(config, cutout) {
-    if (!config || !cutout)
+    if (!config)
+        return false;
+    if (!cutout && config.notchBlackoutEverywhere !== true)
         return false;
     if (config.island === true || config.dot === true)
         return false;
@@ -53,12 +57,16 @@ function snapEven(value, dpr) {
 
 // Logical bar height aligned to Apple's notch_rows band (bandHeight) plus optional redundancy,
 // never shorter than the camera housing glass height (ceil(cutout.height)).
+// When notchBlackoutEverywhere is enabled on a non-notched display, use a compact desktop menubar height.
 function thickness(config, cutout, dpr) {
-    if (!cutout)
-        return 0;
+    const extra = clampExtra(config?.notchHeightExtra ?? 0);
+    if (!cutout) {
+        if (config?.notchBlackoutEverywhere !== true)
+            return 0;
+        return snapPx(Math.max(MIN_EVERYWHERE_THICKNESS, DEFAULT_EVERYWHERE_THICKNESS + extra), dpr);
+    }
     const glassFloor = Math.ceil(cutout.height || 0);
     const bandBase = Math.ceil(cutout.bandHeight > 0 ? cutout.bandHeight : (cutout.height || 0));
-    const extra = clampExtra(config?.notchHeightExtra ?? 0);
     return snapPx(Math.max(glassFloor, bandBase + extra), dpr);
 }
 
@@ -101,10 +109,10 @@ function widgetThickness(barThickness, defaultWidgetThickness, dpr) {
     return snapEven(Math.max(20, target), dpr);
 }
 
-function horizontalInset(rawInset, autoInset, active) {
+function horizontalInset(rawInset, autoInset, active, hasCutout) {
     if (rawInset >= 0)
         return Math.max(0, rawInset);
-    if (!active)
+    if (!active || hasCutout === false)
         return Math.max(0, autoInset);
     return Math.max(autoInset, AUTO_HORIZONTAL_INSET);
 }
