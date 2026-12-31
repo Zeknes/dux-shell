@@ -2006,6 +2006,8 @@ var LOCAL_SPEC = {
                 avoidNotch: true,
                 notchBlackout: false,
                 notchHeightExtra: 0,
+                notchScreenCorners: true,
+                notchCornerRadius: 14,
                 middleClickAction: "none",
                 rightClickAction: "edit-widgets",
                 clickActionFollowMouse: false,
