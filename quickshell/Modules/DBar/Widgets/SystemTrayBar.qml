@@ -215,14 +215,16 @@ BasePill {
             return 0;
         }
     }
+    readonly property color trayIconColor: root.defaultIconColor
+    readonly property color trayTextColor: root.contentColor
     readonly property color trayIconTintColor: {
         switch (trayIconTintMode) {
         case "primary":
-            return Theme.primary;
+            return root.defaultAccentColor;
         case "secondary":
-            return Theme.secondary;
+            return root.defaultSecondaryColor;
         default:
-            return Theme.surfaceText;
+            return root.defaultIconColor;
         }
     }
 
@@ -514,7 +516,7 @@ BasePill {
                                 anchors.centerIn: parent
                                 name: modelData
                                 size: root.trayIconSize
-                                color: Theme.widgetIconColor
+                                color: root.defaultIconColor
                             }
                         }
                     }
@@ -550,17 +552,18 @@ BasePill {
                     anchors.centerIn: parent
                     style: BarMetrics.widgetStyle(root.barConfig)
                     pressed: caretArea.pressed
-                    color: Theme.withAlpha(Theme.onSurface, caretArea.pressed ? Theme.stateLayerPressed : caretArea.containsMouse ? Theme.stateLayerHover : 0)
+                    color: Theme.withAlpha(root.defaultStateColor, caretArea.pressed ? Theme.stateLayerPressed : caretArea.containsMouse ? Theme.stateLayerHover : 0)
 
                     DIcon {
                         anchors.centerIn: parent
                         name: root.toggleIconName()
                         size: root.trayIconSize
-                        color: Theme.widgetIconColor
+                        color: root.defaultIconColor
                     }
 
                     DRipple {
                         id: caretRipple
+                        rippleColor: root.defaultStateColor
                         cornerRadius: caretButton.radius
                     }
 
@@ -636,7 +639,7 @@ BasePill {
                 y: root.isVerticalOrientation ? (root.reverseInlineVertical ? parent.height - height : 0) : Math.round((parent.height - height) / 2)
                 style: BarMetrics.widgetStyle(root.barConfig)
                 pressed: inlineTrayItemArea.pressed
-                color: Theme.withAlpha(Theme.onSurface, inlineTrayItemArea.pressed ? Theme.stateLayerPressed : inlineTrayItemArea.containsMouse ? Theme.stateLayerHover : 0)
+                color: Theme.withAlpha(root.defaultStateColor, inlineTrayItemArea.pressed ? Theme.stateLayerPressed : inlineTrayItemArea.containsMouse ? Theme.stateLayerHover : 0)
                 opacity: root.inlineExpanded ? 1 : 0
 
                 Behavior on opacity {
@@ -751,9 +754,9 @@ BasePill {
                 style: BarMetrics.widgetStyle(root.barConfig)
                 vertical: root.isVerticalOrientation
                 pressed: trayItemArea.pressed
-                color: Theme.withAlpha(Theme.onSurface, trayItemArea.pressed ? Theme.stateLayerPressed : trayItemArea.containsMouse ? Theme.stateLayerHover : 0)
+                color: Theme.withAlpha(root.defaultStateColor, trayItemArea.pressed ? Theme.stateLayerPressed : trayItemArea.containsMouse ? Theme.stateLayerHover : 0)
                 border.width: dragHandler.dragging ? Theme.outlineWidthFocused : 0
-                border.color: Theme.primary
+                border.color: root.defaultAccentColor
                 opacity: dragHandler.dragging ? 0.8 : 1.0
 
                 transform: Translate {
@@ -892,17 +895,18 @@ BasePill {
                     anchors.centerIn: parent
                     style: BarMetrics.widgetStyle(root.barConfig)
                     pressed: caretAreaVert.pressed
-                    color: Theme.withAlpha(Theme.onSurface, caretAreaVert.pressed ? Theme.stateLayerPressed : caretAreaVert.containsMouse ? Theme.stateLayerHover : 0)
+                    color: Theme.withAlpha(root.defaultStateColor, caretAreaVert.pressed ? Theme.stateLayerPressed : caretAreaVert.containsMouse ? Theme.stateLayerHover : 0)
 
                     DIcon {
                         anchors.centerIn: parent
                         name: root.toggleIconName()
                         size: root.trayIconSize
-                        color: Theme.widgetIconColor
+                        color: root.defaultIconColor
                     }
 
                     DRipple {
                         id: caretRippleVert
+                        rippleColor: root.defaultStateColor
                         cornerRadius: caretButtonVert.radius
                     }
 

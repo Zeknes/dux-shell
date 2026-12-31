@@ -225,7 +225,7 @@ BasePill {
                 layer.effect: MultiEffect {
                     saturation: 0
                     colorization: 1
-                    colorizationColor: Theme.primary
+                    colorizationColor: root.defaultAccentColor
                 }
             }
 
@@ -233,7 +233,7 @@ BasePill {
                 anchors.centerIn: parent
                 size: 18
                 name: root.editingPlaceholder ? "window" : "sports_esports"
-                color: Theme.widgetIconColor
+                color: root.defaultIconColor
                 visible: root.isVerticalOrientation && (root.editingPlaceholder || (root.hasDisplayWindow && appIcon.status !== Image.Ready && root.displayIsSteam))
             }
 
@@ -280,7 +280,7 @@ BasePill {
                         layer.effect: MultiEffect {
                             saturation: 0
                             colorization: 1
-                            colorizationColor: Theme.primary
+                            colorizationColor: root.defaultAccentColor
                         }
                     }
 
@@ -290,7 +290,7 @@ BasePill {
                         size: contentRow.iconSize
                         anchors.verticalCenter: parent.verticalCenter
                         name: root.editingPlaceholder ? "window" : "sports_esports"
-                        color: Theme.widgetIconColor
+                        color: root.defaultIconColor
                         visible: root.showIcon && (root.editingPlaceholder || (root.hasDisplayWindow && horizontalAppIcon.status !== Image.Ready && root.displayIsSteam))
                     }
 
@@ -322,7 +322,7 @@ BasePill {
                         id: appSeparator
                         text: "•"
                         font.pixelSize: root.textSize
-                        color: Theme.outlineButton
+                        color: root.defaultOutlineColor
                         anchors.verticalCenter: parent.verticalCenter
                         visible: appText.visible && titleText.visible
                     }

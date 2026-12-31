@@ -146,30 +146,30 @@ BasePill {
 
     function getNetworkIconColor() {
         if (NetworkService.wifiToggling)
-            return Theme.widgetActiveIconColor;
+            return root.defaultActiveIconColor;
         if (NetworkService.isConnecting && !NetworkService.ethernetConnected)
-            return Theme.widgetActiveIconColor;
-        return NetworkService.networkStatus !== "disconnected" ? Theme.widgetActiveIconColor : Theme.widgetIconColor;
+            return root.defaultActiveIconColor;
+        return NetworkService.networkStatus !== "disconnected" ? root.defaultActiveIconColor : root.defaultIconColor;
     }
 
     function groupIconColor(id) {
         switch (id) {
         case "screenSharing":
-            return NiriService.hasActiveCast ? Theme.widgetActiveIconColor : Theme.widgetIconColor;
+            return NiriService.hasActiveCast ? root.defaultActiveIconColor : root.defaultIconColor;
         case "network":
             return getNetworkIconColor();
         case "vpn":
-            return NetworkService.vpnConnected ? Theme.widgetActiveIconColor : Theme.widgetIconColor;
+            return NetworkService.vpnConnected ? root.defaultActiveIconColor : root.defaultIconColor;
         case "bluetooth":
-            return (BluetoothService.connected || BluetoothService.connecting) ? Theme.widgetActiveIconColor : Theme.widgetIconColor;
+            return (BluetoothService.connected || BluetoothService.connecting) ? root.defaultActiveIconColor : root.defaultIconColor;
         case "battery":
             return getBatteryIconColor();
         case "printer":
         case "idleInhibitor":
         case "doNotDisturb":
-            return Theme.widgetActiveIconColor;
+            return root.defaultActiveIconColor;
         default:
-            return Theme.widgetIconColor;
+            return root.defaultIconColor;
         }
     }
 
@@ -191,8 +191,8 @@ BasePill {
 
     function getAudioIconColor() {
         if (AudioService.sinkSilent)
-            return Theme.widgetInactiveIconColor;
-        return Theme.widgetIconColor;
+            return root.defaultInactiveIconColor;
+        return root.defaultIconColor;
     }
 
     function getBrightnessIconName() {
@@ -274,12 +274,12 @@ BasePill {
 
     function getBatteryIconColor() {
         if (!BatteryService.batteryAvailable)
-            return Theme.widgetIconColor;
+            return root.defaultIconColor;
         if (BatteryService.isLowBattery && !BatteryService.isCharging)
-            return Theme.error;
+            return root.defaultErrorColor;
         if (BatteryService.isCharging || BatteryService.isPluggedIn)
-            return Theme.widgetActiveIconColor;
-        return Theme.widgetIconColor;
+            return root.defaultActiveIconColor;
+        return root.defaultIconColor;
     }
 
     function hasPrintJobs() {
@@ -535,7 +535,7 @@ BasePill {
                             text: AudioService.sinkVolumePercent + "%"
                             reserveText: "100%"
                             font.pixelSize: Theme.barTextSize(root.barThickness, root.barConfig?.fontScale, root.barConfig?.maximizeWidgetText)
-                            color: Theme.widgetTextColor
+                            color: root.contentColor
                             anchors.horizontalCenter: parent.horizontalCenter
                             anchors.top: audioIconV.bottom
                             anchors.topMargin: 2
@@ -546,7 +546,7 @@ BasePill {
                             visible: verticalGroupItem.modelData.id === "microphone"
                             name: root.getMicIconName()
                             size: root.vIconSize
-                            color: Theme.widgetIconColor
+                            color: root.defaultIconColor
                             anchors.horizontalCenter: parent.horizontalCenter
                             anchors.top: parent.top
                         }
@@ -557,7 +557,7 @@ BasePill {
                             text: Math.round((AudioService.source?.audio?.volume ?? 0) * 100) + "%"
                             reserveText: "100%"
                             font.pixelSize: Theme.barTextSize(root.barThickness, root.barConfig?.fontScale, root.barConfig?.maximizeWidgetText)
-                            color: Theme.widgetTextColor
+                            color: root.contentColor
                             anchors.horizontalCenter: parent.horizontalCenter
                             anchors.top: micIconV.bottom
                             anchors.topMargin: 2
@@ -568,7 +568,7 @@ BasePill {
                             visible: verticalGroupItem.modelData.id === "brightness"
                             name: root.getBrightnessIconName()
                             size: root.vIconSize
-                            color: Theme.widgetIconColor
+                            color: root.defaultIconColor
                             anchors.horizontalCenter: parent.horizontalCenter
                             anchors.top: parent.top
                         }
@@ -579,7 +579,7 @@ BasePill {
                             text: Math.round(getBrightness() * 100) + "%"
                             reserveText: "100%"
                             font.pixelSize: Theme.barTextSize(root.barThickness, root.barConfig?.fontScale, root.barConfig?.maximizeWidgetText)
-                            color: Theme.widgetTextColor
+                            color: root.contentColor
                             anchors.horizontalCenter: parent.horizontalCenter
                             anchors.top: brightnessIconV.bottom
                             anchors.topMargin: 2
@@ -595,7 +595,7 @@ BasePill {
                     DIcon {
                         name: "settings"
                         size: root.vIconSize
-                        color: root.isActive ? Theme.widgetActiveIconColor : Theme.widgetIconColor
+                        color: root.isActive ? root.defaultActiveIconColor : root.defaultIconColor
                         anchors.centerIn: parent
                     }
                 }
@@ -713,7 +713,7 @@ BasePill {
                                     text: AudioService.sinkVolumePercent + "%"
                                     reserveText: "100%"
                                     font.pixelSize: Theme.barTextSize(root.barThickness, root.barConfig?.fontScale, root.barConfig?.maximizeWidgetText)
-                                    color: Theme.widgetTextColor
+                                    color: root.contentColor
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: visible ? reservedWidth : 0
                                 }
@@ -740,7 +740,7 @@ BasePill {
                                     id: micIcon
                                     name: root.getMicIconName()
                                     size: root.getControlCenterIconSize()
-                                    color: Theme.widgetIconColor
+                                    color: root.defaultIconColor
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
 
@@ -750,7 +750,7 @@ BasePill {
                                     text: Math.round((AudioService.source?.audio?.volume ?? 0) * 100) + "%"
                                     reserveText: "100%"
                                     font.pixelSize: Theme.barTextSize(root.barThickness, root.barConfig?.fontScale, root.barConfig?.maximizeWidgetText)
-                                    color: Theme.widgetTextColor
+                                    color: root.contentColor
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: visible ? reservedWidth : 0
                                 }
@@ -777,7 +777,7 @@ BasePill {
                                     id: brightnessIcon
                                     name: root.getBrightnessIconName()
                                     size: root.getControlCenterIconSize()
-                                    color: Theme.widgetIconColor
+                                    color: root.defaultIconColor
                                     anchors.verticalCenter: parent.verticalCenter
                                 }
 
@@ -787,7 +787,7 @@ BasePill {
                                     text: Math.round(getBrightness() * 100) + "%"
                                     reserveText: "100%"
                                     font.pixelSize: Theme.barTextSize(root.barThickness, root.barConfig?.fontScale, root.barConfig?.maximizeWidgetText)
-                                    color: Theme.widgetTextColor
+                                    color: root.contentColor
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: visible ? reservedWidth : 0
                                 }
@@ -799,7 +799,7 @@ BasePill {
                 DIcon {
                     name: "settings"
                     size: root.getControlCenterIconSize()
-                    color: root.isActive ? Theme.widgetActiveIconColor : Theme.widgetIconColor
+                    color: root.isActive ? root.defaultActiveIconColor : root.defaultIconColor
                     anchors.verticalCenter: parent.verticalCenter
                     visible: root.hasNoVisibleIcons()
                 }
