@@ -239,10 +239,8 @@ Variants {
 
             function scheduleFreeze() {
                 root.frozenValid = false;
-                if (root.effectiveScrolling) {
-                    finishTransition();
+                if (root.effectiveScrolling)
                     return;
-                }
                 root._frozenTextureSize = Qt.size(Math.max(1, root.textureWidth), Math.max(1, root.textureHeight));
                 srcCurrent.scheduleUpdate();
                 root._freezeWaitFrames = 3;
@@ -250,14 +248,22 @@ Variants {
             }
 
             function completeFreeze() {
-                if (positionFreezeTimer.running || root.livePositionActive)
+                const action = WallpaperTransitions.freezeCompletionAction({
+                    positionFreezeRunning: positionFreezeTimer.running,
+                    livePositionActive: root.livePositionActive,
+                    transitioning: root.transitioning,
+                    effectActive: root.effectActive,
+                    nextSource: nextWallpaper.source.toString()
+                });
+                if (action === "defer")
                     return;
                 if (currentWallpaper.readyForDisplay && !root.effectiveScrolling) {
                     root.frozenValid = true;
                     if (!root.editorWarm)
                         currentWallpaper.source = "";
                 }
-                finishTransition();
+                if (action === "freeze_and_finalize")
+                    root._finalizeTransitionTail();
                 invalidate();
             }
 
@@ -332,7 +338,10 @@ Variants {
             }
 
             function _finalizeTransitionTail() {
-                if (!root.pendingWallpaper) {
+                const pending = WallpaperTransitions.nextPendingSource(root.pendingWallpaper, root.currentSource);
+                root.pendingWallpaper = "";
+                if (!pending) {
+                    root.changePending = false;
                     if (root._positionDirty)
                         root.handlePositionChanged();
                     if (!root._positionDirty && !root.effectiveScrolling && root._freezeWaitFrames === 0 && !positionFreezeTimer.running && !root.livePositionActive && currentWallpaper.source.toString() && currentWallpaper.readyForDisplay) {
@@ -343,20 +352,36 @@ Variants {
                     }
                     return;
                 }
-                const pending = root.pendingWallpaper;
-                root.pendingWallpaper = "";
+                root.changePending = true;
                 Qt.callLater(() => root.changeWallpaper(pending));
             }
 
             function finishTransition() {
-                if (root.transitioning)
+                if (root.transitioning || transitionDelayTimer.running)
                     return;
                 root.useNextForEffect = false;
                 nextWallpaper.source = "";
                 root.transitionProgress = 0.0;
                 root.effectActive = false;
-                root.changePending = false;
                 root._finalizeTransitionTail();
+            }
+
+            function _completeTransitionIfReady() {
+                const target = nextWallpaper.source.toString();
+                if (!WallpaperTransitions.canCommitTransition({
+                    effectActive: root.effectActive,
+                    transitioning: root.transitioning,
+                    delayRunning: transitionDelayTimer.running,
+                    nextSource: target,
+                    currentSource: currentWallpaper.source.toString(),
+                    currentReady: currentWallpaper.readyForDisplay
+                }))
+                    return false;
+                root.currentSource = target;
+                root.frozenValid = false;
+                root.contentReady = true;
+                root.finishTransition();
+                return true;
             }
 
             Connections {
@@ -809,6 +834,7 @@ Variants {
             }
 
             function startTransition() {
+                root._freezeWaitFrames = 0;
                 root.useNextForEffect = true;
                 root.effectActive = true;
                 if (!root.frozenValid && currentWallpaper.source.toString() && currentWallpaper.readyForDisplay) {
@@ -970,13 +996,8 @@ Variants {
                 onReadyForDisplayChanged: {
                     if (!readyForDisplay)
                         return;
-                    if (root.effectActive && !root.transitioning && !transitionDelayTimer.running && nextWallpaper.source.toString() !== "" && source.toString() === nextWallpaper.source.toString()) {
-                        root.currentSource = source.toString();
-                        root.frozenValid = false;
-                        root.contentReady = true;
-                        root.finishTransition();
+                    if (root._completeTransitionIfReady())
                         return;
-                    }
                     root.currentSource = source.toString();
                     if (positionFreezeTimer.running || root._positionDirty) {
                         root._positionDirty = false;
@@ -1207,8 +1228,7 @@ Variants {
                         return;
                     }
                     currentWallpaper.source = nextWallpaper.source;
-                    if (root._freezeWaitFrames === 0 && currentWallpaper.readyForDisplay)
-                        root.finishTransition();
+                    root._completeTransitionIfReady();
                 }
             }
 
