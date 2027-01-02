@@ -35,3 +35,21 @@ function params(type) {
     }
     return {};
 }
+
+function canCommitTransition(state) {
+    if (!state.effectActive || state.transitioning || state.delayRunning)
+        return false;
+    return !!state.nextSource && state.currentSource === state.nextSource && !!state.currentReady;
+}
+
+function freezeCompletionAction(state) {
+    if (state.positionFreezeRunning || state.livePositionActive)
+        return "defer";
+    if (state.transitioning || state.effectActive)
+        return "defer";
+    return state.nextSource ? "freeze_only" : "freeze_and_finalize";
+}
+
+function nextPendingSource(pending, currentSource) {
+    return pending && pending !== currentSource ? pending : "";
+}
