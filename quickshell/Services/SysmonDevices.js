@@ -179,6 +179,6 @@ function memoryChannelCount(modules) {
 // Drops the vendor and brand words GPU names carry ("AMD Radeon RX 7900 XTX" -> "RX 7900 XTX") for tight captions.
 function shortGpuName(name) {
     const full = String(name ?? "");
-    const short = full.replace(/[[\]]/g, "").replace(/\b(Advanced Micro Devices|AMD|ATI|NVIDIA|Intel|Qualcomm|Corporation|Radeon|GeForce|Graphics)\b/gi, "").replace(/\s+/g, " ").trim();
+    const short = full.replace(/[[\]]/g, "").replace(/\b(Advanced Micro Devices|AMD|ATI|NVIDIA|Intel|Qualcomm|Apple|Corporation|Radeon|GeForce|Graphics)\b/gi, "").replace(/\s+/g, " ").trim();
     return short || full;
 }
